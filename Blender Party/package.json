@@ -1,0 +1,13 @@
+{
+  "name": "blender-party",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Blender Party - multiplayer browser game with Blender add-on",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "check": "node --check server.js && node --check public/app.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}

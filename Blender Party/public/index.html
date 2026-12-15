@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blender Party</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="brand">◈ BLENDER <b>PARTY</b></div><span id="connection">Desconectado</span></header>
+<main>
+<section id="entry" class="panel">
+<h1>Crie uma sala ou entre na partida</h1>
+<div class="grid two">
+<div><h2>Criar sala</h2><label>Seu nome</label><input id="hostName" value="Host">
+<label>Tempo de modelagem</label><div class="line"><input id="modelTime" type="number" min="0.25" max="10" step="0.25" value="300"><select id="modelUnit"><option value="1">segundos</option><option value="60">minutos</option></select></div>
+<label>Tempo para adivinhar cada modelo</label><div class="line"><input id="guessTime" type="number" min="0.25" max="10" step="0.25" value="180"><select id="guessUnit"><option value="1">segundos</option><option value="60">minutos</option></select></div>
+<label>Quantidade de rodadas</label><input id="rounds" type="number" min="1" max="20" value="5">
+<label class="check"><input id="allowWords" type="checkbox" checked> Jogadores podem sugerir temas</label>
+<label class="check"><input id="allowWire" type="checkbox" checked> Permitir modos de topologia</label>
+<label>Adicione os temas um por vez, com uma imagem opcional</label><div class="theme-editor"><input id="draftThemeName" placeholder="Nome do tema"><input id="draftThemeImage" type="file" accept="image/png,image/jpeg,image/webp"><button id="addDraftTheme" class="secondary">Adicionar tema</button><div id="draftThemeList" class="theme-list"></div></div>
+<button id="create">Criar sala</button></div>
+<div><h2>Entrar em sala</h2><label>Seu nome</label><input id="joinName" placeholder="Nome">
+<label>Código da sala</label><input id="roomCode" placeholder="ABC123">
+<button id="join">Entrar</button></div></div><p id="entryMsg" class="muted"></p><p class="muted">Entre pelo link público da sala. Não é necessário instalar nada para jogar pelo navegador.</p>
+</section>
+<section id="lobby" class="panel hidden">
+<div class="line"><div><h1>Sala <span id="roomLabel"></span></h1><p class="muted">Compartilhe o link ou o código.</p></div><button id="copyCode" class="secondary">Copiar código</button></div>
+ <div class="inviteBox"><label>Link de convite</label><div class="line"><input id="inviteLink" readonly><button id="copyLink">Copiar link</button></div><p id="inviteHelp" class="muted">Compartilhe este link com amigos em qualquer país.</p><div class="addon-key"><b>Endereço do servidor</b><code id="serverUrl"></code><button id="copyServer" class="secondary">Copiar endereço</button><b>Código individual para o Blender</b><code id="addonToken">Conecte-se para gerar seu código</code><button id="copyAddonToken" class="secondary">Copiar código</button><small>O código individual identifica você e sua sala. Use-o apenas no seu addon e não o compartilhe.</small></div></div>
+<div class="grid two"><div><h2>Jogadores</h2><ul id="players"></ul>
+<div id="wordBox"><label>Seu tema sugerido</label><div class="line"><input id="word" placeholder="Ex.: dragão"><button id="addWord">Enviar tema</button></div><p id="wordMsg" class="muted"></p></div></div>
+<div id="hostControls"><h2>Configurações</h2><label>Modelagem</label><div class="line"><input id="editModel" type="number" min="0.25" max="10" step="0.25"><select id="editModelUnit"><option value="1">segundos</option><option value="60">minutos</option></select></div>
+<label>Adivinhação por modelo</label><div class="line"><input id="editGuess" type="number" min="0.25" max="10" step="0.25"><select id="editGuessUnit"><option value="1">segundos</option><option value="60">minutos</option></select></div>
+<label>Rodadas</label><input id="editRounds" type="number" min="1" max="20">
+<label class="check"><input id="editWords" type="checkbox"> Aceitar temas dos jogadores</label>
+<label class="check"><input id="editWire" type="checkbox"> Permitir wireframe/topologia</label>
+<label>Temas do dono (adicione um por vez)</label><div class="theme-editor"><input id="roomThemeName" placeholder="Nome do tema"><input id="roomThemeImage" type="file" accept="image/png,image/jpeg,image/webp"><button id="addRoomTheme" class="secondary">Adicionar tema</button><div id="roomThemeList" class="theme-list"></div></div>
+<button id="saveSettings" class="secondary">Salvar configurações</button>
+<button id="start">Iniciar partida</button><button id="closeRoom" class="danger">Encerrar sala</button></div></div>
+</section>
+<section id="game" class="panel hidden">
+<div class="line"><div><h1 id="phaseTitle">Partida</h1><p id="phaseInfo" class="muted"></p></div><div class="timer" id="timer">--:--</div></div><div id="gameHostActions" class="line host-actions"><button id="finishModelingGame" class="secondary hidden">Encerrar modelagem agora</button><button id="nextGame" class="hidden">Próxima rodada</button><button id="closeRoomGame" class="danger">Encerrar sala</button></div>
+<div id="promptBox" class="prompt hidden"><small>SEU TEMA SECRETO — SOMENTE PARA VOCÊ</small><h2 id="prompt"></h2><img id="promptReference" class="prompt-reference hidden" alt="Imagem de referência privada do tema"><p>Use o addon Blender Party para enviar seu modelo.</p></div>
+<div id="viewerBox" class="hidden">
+<div class="line"><h2 id="modelTitle">Modelo</h2><span id="modelCounter" class="muted"></span></div>
+<div class="viewer"><canvas id="view"></canvas><div class="viewTools">
+<button data-mode="material" class="active">Material</button><button data-mode="solid">Sólido</button><button data-mode="wire">Wireframe</button><button data-mode="both">Ambos</button><button data-mode="vertices">Vértices</button><button data-mode="faces">Faces</button>
+</div></div>
+<p class="muted">Arraste para girar · Scroll para zoom · Botão direito para mover</p>
+<div class="guess-chat"><div class="line"><input id="guess" placeholder="O que você acha que foi modelado?"><button id="sendGuess">Enviar resposta</button></div><p id="guessMsg" class="muted"></p><div id="solvedStatus" class="muted"></div><div id="guessChat" class="chat" aria-live="polite"></div></div>
+</div><div id="reveal" class="prompt hidden"></div><div id="results" class="hidden"></div>
+</section>
+</main>
+ <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><script src="/socket.io/socket.io.js"></script><script type="module" src="app.js"></script></body></html>
